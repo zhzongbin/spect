@@ -50,7 +50,7 @@ AudioRecord (采集线程, 44.1kHz mono PCM16)
 
 - 半音编号：`n = 12*log2(f/440) + 69`（MIDI 惯例，A4=69）
 - 每个 FFT bin 映射到最近半音；同一半音内多个 bin 取**最大值**（峰值惯例，避免平均抹掉尖峰）
-- 显示范围 C1(~33Hz)–C8(~4.2kHz 以上按实际数据)，每半音一格
+- 显示范围固定为 MIDI 24（C1, ~33Hz）至 108（C8, ~4.2kHz），共 85 格，每半音一格；低于 C2 的格子因物理分辨率限制只做参考显示
 
 ### X 轴映射（`XAxisMapper`，两图共用）
 
@@ -60,7 +60,7 @@ AudioRecord (采集线程, 44.1kHz mono PCM16)
 
 ### 图表渲染
 
-- **SpectrumChart（上图）**：Compose Canvas，当前帧 dB 折线；峰值保持线：每 bin 记录峰值，保持 0.5 秒后以 12dB/s 衰减；Y 轴固定 -100~0 dBFS
+- **SpectrumChart（上图）**：Compose Canvas，当前帧 dB 折线；峰值保持：两个独立 `PeakHold` 实例分别作用于 `freqDb` 与 `noteDb`，随 X 轴模式切换显示对应的那条；每 bin 保持 0.5 秒后以 12dB/s 衰减；Y 轴固定 -100~0 dBFS
 - **WaterfallChart（下图）**：方案 A —— Compose Canvas + Bitmap 滚动。每帧新频谱转换为一行颜色（能量→inferno 风格 256 色 LUT），位图内容上移一行，新行画在**底部**；ping-pong 双位图避免拷贝开销。10 秒 × 43fps ≈ 430 行，按画布高度缩放绘制
 - **最强音高显示**：从分箱数据取能量最大的半音 → 音名 + 该 bin 内插值后的精确频率（如 `A4 · 440Hz`）；低于噪声门限（-80dB）时显示 `—`
 
