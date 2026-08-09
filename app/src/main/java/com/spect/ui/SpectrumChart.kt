@@ -1,5 +1,6 @@
 package com.spect.ui
 
+import android.graphics.Paint
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
@@ -11,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.nativeCanvas
 import com.spect.dsp.NoteBinner
 import com.spect.dsp.NoteMath
 import com.spect.dsp.PeakHold
@@ -32,6 +34,13 @@ fun SpectrumChart(
     val peakColor = MaterialTheme.colorScheme.tertiary
     val gridColor = MaterialTheme.colorScheme.outlineVariant
     val bg = MaterialTheme.colorScheme.surface
+    val textPaint = remember {
+        Paint().apply {
+            color = android.graphics.Color.LTGRAY
+            textSize = 24f
+            isAntiAlias = true
+        }
+    }
 
     Canvas(modifier.background(bg)) {
         val mapper = XAxisMapper(width = size.width)
@@ -39,10 +48,14 @@ fun SpectrumChart(
         for (t in ticks) {
             drawLine(gridColor, Offset(t.x, 0f), Offset(t.x, size.height), strokeWidth = 1f)
         }
-        // 横向 20dB 网格
-        for (db in -80..-20 step 20) {
+        // 横向 20dB 网格 + 左侧 dB 标签
+        val native = drawContext.canvas.nativeCanvas
+        for (db in -100..0 step 20) {
             val y = yOf(db.toFloat())
-            drawLine(gridColor, Offset(0f, y), Offset(size.width, y), strokeWidth = 1f)
+            if (db != 0 && db != -100) {
+                drawLine(gridColor, Offset(0f, y), Offset(size.width, y), strokeWidth = 1f)
+            }
+            native.drawText("$db", 8f, y - 6f, textPaint)
         }
         if (frame == null) return@Canvas
 

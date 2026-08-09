@@ -25,7 +25,7 @@ import kotlin.math.ln
 private const val COLS = 512
 private const val ROWS = 430          // 10 秒 @ ~43fps
 
-/** 下图：瀑布图。最新帧在底部（0s），向上滚入历史（10s）。 */
+/** 下图：瀑布图。最新帧在顶部（0s），向下滚入历史（10s）。 */
 @Composable
 fun WaterfallChart(
     frame: SpectrumFrame?,
@@ -53,8 +53,8 @@ fun WaterfallChart(
         while (rowsBuf.size > ROWS) rowsBuf.removeFirst()
         val px = IntArray(COLS * ROWS)
         rowsBuf.forEachIndexed { i, r ->
-            // 最旧的行在顶部
-            System.arraycopy(r, 0, px, (ROWS - rowsBuf.size + i) * COLS, COLS)
+            // 最新帧在顶部（row 0），历史向下滚动
+            System.arraycopy(r, 0, px, (rowsBuf.size - 1 - i) * COLS, COLS)
         }
         bitmap.setPixels(px, 0, COLS, 0, 0, COLS, ROWS)
         tick++
@@ -69,11 +69,11 @@ fun WaterfallChart(
             dstOffset = IntOffset.Zero,
             dstSize = IntSize(size.width.toInt(), size.height.toInt()),
         )
-        // 时间轴标签（右侧）：0s 底部，10s 顶部
+        // 时间轴标签（右侧）：0s 顶部，10s 底部
         val native = drawContext.canvas.nativeCanvas
-        native.drawText("0s", size.width - 56f, size.height - 10f, textPaint)
+        native.drawText("0s", size.width - 56f, 32f, textPaint)
         native.drawText("5s", size.width - 56f, size.height / 2f, textPaint)
-        native.drawText("10s", size.width - 64f, 32f, textPaint)
+        native.drawText("10s", size.width - 64f, size.height - 40f, textPaint)
         // X 轴刻度标签（底部）
         val mapper = XAxisMapper(width = size.width)
         val ticks = if (noteMode) mapper.noteTicks() else mapper.frequencyTicks()
