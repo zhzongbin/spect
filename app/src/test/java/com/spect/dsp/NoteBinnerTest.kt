@@ -46,15 +46,16 @@ class NoteBinnerTest {
     @Test
     fun `strongest returns peak note with interpolated frequency`() {
         val binner = NoteBinner()
-        // 构造 439Hz 峰值：439 映射到 A4
-        val freqHz = floatArrayOf(100f, 439f, 500f)
-        val db = floatArrayOf(-50f, -15f, -40f)
+        // 439Hz 峰值，相邻 bin 434/444（都映射到 A4）；
+        // 抛物线 delta = 0.5*(-25+20)/(-25+30-20) = 1/6 → 439 + 5/6 ≈ 439.83
+        val freqHz = floatArrayOf(434f, 439f, 444f)
+        val db = floatArrayOf(-25f, -15f, -20f)
         val noteDb = binner.bin(freqHz, db)
         val s = binner.strongest(noteDb, freqHz, db)
         assertTrue(s != null)
         assertEquals(69, s!!.midi)
         assertEquals("A4", s.name)
-        assertEquals(439f, s.freqHz, 1f)
+        assertEquals(439.83f, s.freqHz, 0.5f)
     }
 
     @Test

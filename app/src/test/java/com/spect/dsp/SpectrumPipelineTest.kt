@@ -33,7 +33,7 @@ class SpectrumPipelineTest {
     fun `produces frames at ~43fps`() {
         val pipe = SpectrumPipeline()
         val frames = pipe.push(dualSine(44100, 2f))
-        assertEquals(86, frames.size, 2)
+        assertEquals(86f, frames.size.toFloat(), 2f)
     }
 
     @Test

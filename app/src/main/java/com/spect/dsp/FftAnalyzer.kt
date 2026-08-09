@@ -26,7 +26,7 @@ class FftAnalyzer(val size: Int, val sampleRate: Int) {
     /** samples.size 必须 == size。返回 binCount 个 dBFS 值，下限 -100。 */
     fun magnitudesDb(samples: FloatArray): FloatArray {
         require(samples.size == size) { "expected $size samples, got ${samples.size}" }
-        for (i in 0 until size) buf[i] = samples[i] * window[i]
+        for (i in 0 until size) buf[i] = (samples[i] * window[i]).toDouble()
         fft.realForward(buf)
         // JTransforms 实数 FFT 打包格式：buf[0]=Re[0], buf[1]=Re[N/2],
         // buf[2k]=Re[k], buf[2k+1]=Im[k] (0<k<N/2)

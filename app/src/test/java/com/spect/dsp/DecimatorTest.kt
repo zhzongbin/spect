@@ -26,7 +26,8 @@ class DecimatorTest {
     fun `decimates by factor 8`() {
         val dec = Decimator()
         val out = dec.process(sine(1000f, 44100, 1f))
-        assertEquals(44100 / 8, out.size, 2)
+        // 44100/8 = 5512.5，减去 FIR 建立期 128/8 = 16 → ~5496
+        assertEquals(5496f, out.size.toFloat(), 2f)
     }
 
     @Test

@@ -277,15 +277,16 @@ class NoteBinnerTest {
     @Test
     fun `strongest returns peak note with interpolated frequency`() {
         val binner = NoteBinner()
-        // 构造 439Hz 峰值：440 映射到 A4
-        val freqHz = floatArrayOf(100f, 439f, 500f)
-        val db = floatArrayOf(-50f, -15f, -40f)
+        // 439Hz 峰值，相邻 bin 434/444（都映射到 A4）；
+        // 抛物线 delta = 0.5*(-25+20)/(-25+30-20) = 1/6 → 439 + 5/6 ≈ 439.83
+        val freqHz = floatArrayOf(434f, 439f, 444f)
+        val db = floatArrayOf(-25f, -15f, -20f)
         val noteDb = binner.bin(freqHz, db)
         val s = binner.strongest(noteDb, freqHz, db)
         assertTrue(s != null)
         assertEquals(69, s!!.midi)
         assertEquals("A4", s.name)
-        assertEquals(439f, s.freqHz, 1f)
+        assertEquals(439.83f, s.freqHz, 0.5f)
     }
 
     @Test
@@ -484,7 +485,8 @@ class DecimatorTest {
     fun `decimates by factor 8`() {
         val dec = Decimator()
         val out = dec.process(sine(1000f, 44100, 1f))
-        assertEquals(44100 / 8, out.size, 2)
+        // 44100/8 = 5512.5，减去 FIR 建立期 128/8 = 16 → ~5496
+        assertEquals(5496f, out.size.toFloat(), 2f)
     }
 
     @Test
@@ -693,7 +695,7 @@ class FftAnalyzer(val size: Int, val sampleRate: Int) {
     /** samples.size 必须 == size。返回 binCount 个 dBFS 值，下限 -100。 */
     fun magnitudesDb(samples: FloatArray): FloatArray {
         require(samples.size == size) { "expected $size samples, got ${samples.size}" }
-        for (i in 0 until size) buf[i] = samples[i] * window[i]
+        for (i in 0 until size) buf[i] = (samples[i] * window[i]).toDouble()
         fft.realForward(buf)
         // JTransforms 实数 FFT 打包格式：buf[0]=Re[0], buf[1]=Re[N/2],
         // buf[2k]=Re[k], buf[2k+1]=Im[k] (0<k<N/2)
@@ -783,7 +785,7 @@ class SpectrumPipelineTest {
     fun `produces frames at ~43fps`() {
         val pipe = SpectrumPipeline()
         val frames = pipe.push(dualSine(44100, 2f))
-        assertEquals(86, frames.size, 2)
+        assertEquals(86f, frames.size.toFloat(), 2f)
     }
 
     @Test
@@ -1636,6 +1638,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.material3.MaterialTheme
